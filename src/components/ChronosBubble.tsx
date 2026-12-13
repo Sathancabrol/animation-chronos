@@ -394,12 +394,14 @@ export const ChronosBubble: React.FC<ChronosBubbleProps> = ({
             >
               <a
                 href={(() => {
+                  try {
                   const target = new URL(import.meta.env.VITE_STYX_URL || 'http://127.0.0.1:8795/styx.html', window.location.href);
                   if (!['http:', 'https:'].includes(target.protocol) || target.username || target.password) return '#';
                   target.searchParams.set('from', 'cronos');
                   target.searchParams.set('to', 'olympus');
                   target.searchParams.set('return', window.location.origin + window.location.pathname);
                   return target.href;
+                  } catch { return '#'; }
                 })()}
                 target="_blank" rel="noopener noreferrer"
                 className="px-5 py-2.5 rounded-2xl border border-sky-400/40 bg-neutral-950/80 text-sky-200 hover:bg-sky-900/30 font-mono text-xs"
