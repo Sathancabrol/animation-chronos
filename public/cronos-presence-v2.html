@@ -43,7 +43,7 @@ vec3 spin(vec3 p,float a){return vec3(cos(a)*p.x-sin(a)*p.z,p.y,sin(a)*p.x+cos(a
 vec4 project(vec3 p){p=transpose(rot())*p;float z=6.2-p.z;float f=3.1*zoom;return vec4(p.x*f*res.y/res.x,p.y*f,0.0,z);}
 vec3 sphere(float a,float b){float y=2.*b-1.;return vec3(sqrt(max(0.,1.-y*y))*cos(a),y,sqrt(max(0.,1.-y*y))*sin(a));}
 vec3 lobe(vec3 d,float side){float a=atan(d.z,d.x),b=asin(clamp(d.y,-1.,1.));float fold=1.+.075*sin(9.*a+5.*b+1.6*sin(b*8.))+.050*cos(15.*b-5.*a)+.022*sin(20.*a+12.*b);return vec3(side*.61,side*.025,side*.035)+d*vec3(.57,side<0.?1.03:.96,.69)*fold;}
-vec3 galaxy(float s,float t,float k){float a=6.283*floor(k*3.)/3.+t*5.7+s*.4;float r=.12+t*1.35;return spin(vec3(r*cos(a),.12*sin(s*45.+t*15.)*(1.-t)+.10*(k-.5),r*sin(a)),time*.035);}
+vec3 galaxy(float s,float t,float k){float a=6.283*floor(k*3.)/3.+t*5.7+(s-.5)*(.36+.83*t);float r=.10+t*1.35+.08*sin(s*45.+t*9.);return spin(vec3(r*cos(a),.12*sin(s*45.+t*15.)*(1.-t)+.10*(k-.5),r*sin(a)),time*.035);}
 `;
 const fullVS=`#version 300 es
 void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}`;
@@ -65,13 +65,13 @@ ${common}
 out vec3 color;out float opacity;
 void main(){float id=float(gl_InstanceID)+1.;float a=hash(id*1.1),b=hash(id*2.7),c=hash(id*4.3),d=hash(id*9.1);float u=float(gl_VertexID)/float(segments-1);float s=2.*a-1.;float side=b<.5?-1.:1.;float th=6.283*c;float ph=th+u*(.65+1.3*d);vec3 dir=sphere(ph,clamp(a+.05*sin(u*6.+c*12.),.001,.999));vec3 br=lobe(dir,side);br+=dir*(.05+.14*d)*sin(u*PI)*(.6+flux*.6);br+=.025*sin(vec3(2.,3.,5.)*u*8.+time*.6+id)*sin(u*PI);
 vec3 v=sphere(th+u*.58,a)*vec3(1.41,1.63,1.15)*(1.-.10*c);v+=.04*sin(vec3(3,4,5)*u*3.+id+time*.4);
-float x=(u-.5)*8.+s*1.8;float n=sin(x*.83+time*.11);vec3 river=vec3(x,.66*n+(b-.5)*(.45+abs(x)*.25)+.14*sin(u*13.+c*17.),(c-.5)*1.9+.38*cos(x*.61+th));
+float x=(u-.5)*8.+s*1.8;float n=sin(x*.83+time*.11);vec3 river=vec3(x,.66*n+(b-.5)*(.65+abs(x)*.27)+.14*sin(u*13.+c*17.)+.20*sin(x*2.2+th*2.)*d,(c-.5)*1.9+.38*cos(x*.61+th));
 vec3 gal=galaxy(a,clamp(d*.78+u*.22,0.,1.),b);gal=vec3(gal.x,gal.z*.83+gal.y*.56,gal.z*.56-gal.y*.83);gal.y+=.06*sin(u*7.+c*8.);
 vec3 p4=sphere(th+u*1.9,a)*1.25;float W=sin(th*2.+u*PI)*.9;float oldx=p4.x;p4.x=oldx*cos(dim)-W*sin(dim);W=oldx*sin(dim)+W*cos(dim);p4*=2.6/(2.6-W);p4.y+=.15*sin(u*7.+time*.4);
 vec3 p=w.x*river+w.y*v+w.z*br+w.w*gal+fourth*p4;
 bool outer=mod(id,9.)<2.;if(outer){p=river; p.y*=1.6;p.z+=.45*sin(th);p+=vec3(0.,0.,-1.35); }
 p*=1.+pulse*.045*sin(length(p)*8.-time*9.);gl_Position=project(p);float wave=pow(.5+.5*sin(u*25.-time*(2.+energy*3.)+c*15.),8.);
-color=mix(vec3(.32,.36,.78),vec3(.72,.80,1.),c);color=mix(color,vec3(.79,.64,.48),pow(d,6.)*.55);opacity=(.012+.027*wave+.010*energy)*sin(u*PI)*(.45+d*.9);if(outer)opacity*=.38+1.7*w.x; if(w.z>.1&&!outer){opacity*=.8; if(abs(p.x)<.22)opacity*=.42;}if(energy>1.)color=mix(color,vec3(.83,.19,.12),.55);}
+color=mix(vec3(.32,.36,.78),vec3(.72,.80,1.),c);color=mix(color,vec3(.79,.64,.48),pow(d,6.)*.55);opacity=(.012+.027*wave+.010*energy)*sin(u*PI)*(.45+d*.9);opacity*=1.-.67*w.x-.53*w.w;if(outer)opacity*=.38+.75*w.x; if(w.z>.1&&!outer){opacity*=.8; if(abs(p.x)<.22)opacity*=.42;}if(energy>1.)color=mix(color,vec3(.83,.19,.12),.55);}
 `;
 const lineFS=`#version 300 es
 precision highp float;in vec3 color;in float opacity;out vec4 frag;void main(){frag=vec4(color,opacity);}`;
