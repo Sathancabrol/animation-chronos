@@ -98,10 +98,10 @@ float field(vec3 p){
  float a2=atan(q.y,q.x);float cloud=sin(a2*6.+q.z*5.+t);
  organic+=.11*cloud*cloud-.05*cos(q.z*12.+a2*3.);
  float gal=ell(q,vec3(.99,.78,.39))+.055*sin(atan(q.y,q.x)*5.+q.z*3.+length(q.xy)*6.);
- gal=sm(gal,taper(q,vec3(-.57,.40,.02),vec3(-1.32,1.02,-.35),.20,.008,.18),.18);
- gal=sm(gal,taper(q,vec3(.63,.39,.01),vec3(1.38,.71,-.25),.17,.007,-.25),.165);
- gal=sm(gal,taper(q,vec3(.43,-.49,.02),vec3(.99,-1.23,-.27),.15,.011,.25),.14);
- gal=sm(gal,taper(q,vec3(-.52,-.30,-.04),vec3(-1.41,-.94,.18),.13,.006,-.19),.17);
+ gal=sm(gal,taper(q,vec3(-.57,.40,.02),vec3(-1.72,1.40,-.35),.20,.008,.18),.18);
+ gal=sm(gal,taper(q,vec3(.63,.39,.01),vec3(1.87,1.15,-.25),.17,.007,-.25),.165);
+ gal=sm(gal,taper(q,vec3(.43,-.49,.02),vec3(1.34,-1.75,-.27),.15,.011,.25),.14);
+ gal=sm(gal,taper(q,vec3(-.52,-.30,-.04),vec3(-1.89,-1.22,.18),.13,.006,-.19),.17);
  float stream=ell(vec3(q.x,q.y-.19*sin(3.*q.x+t),q.z),vec3(1.5,.20,.26));
  float weird=ell(twist(q,dim*.35),vec3(.78,1.08,.70))+.20*sin(q.x*5.+dim)*sin(q.y*5.+q.z*2.);
  return w.z*d+w.y*organic+w.w*gal+w.x*stream+fourth*weird;
@@ -155,7 +155,7 @@ void main(){
  vec2 uv=gl_FragCoord.xy/res*2.-1.;uv.x*=res.x/res.y;
  vec3 ro=rot()*vec3(0,0,6.2),rd=rot()*normalize(vec3(uv/(3.1*zoom),-1.));
  vec3 col=vec3(.0015,.0018,.0045)+vec3(.007,.005,.015)*exp(-dot(uv,uv)*2.)+stars(uv);
- float bh=dot(ro,rd),c=dot(ro,ro)-3.4,D=bh*bh-c;
+ float bh=dot(ro,rd),c=dot(ro,ro)-(3.4+3.4*w.w),D=bh*bh-c;
  float hit=0.;
  if(D>0.){
  float t=max(0.,-bh-sqrt(D)),end=-bh+sqrt(D);
@@ -171,6 +171,15 @@ void main(){
  col=mix(col,col*.70+reflectCol*.36, vessel*(.018+f*.23));
  col+=vessel*(f*vec3(.30,.34,.47)*asym+f2*vec3(.55,.59,.70)+f3*vec3(.09,.12,.19)+reflectCol*.12);
  }
+ // Small transparent inclusions carried by the liquid, with bright paired menisci.
+ float bubbleMode=w.w+w.y*.55+w.z*.6;
+ if(bubbleMode>.01){for(int i=0;i<15;i++){float k=float(i)+1.,a=k*2.399+time*.025;float radius=.028+.034*hash(k*3.1);
+ vec3 center=vec3(cos(a)*(1.12+.85*w.w),sin(a)*(1.18+.75*w.w),.60+.17*sin(a*2.1));
+ center+=vec3(.05*sin(k*6.2),.08*sin(k*2.6),.15*cos(k*2.));
+ vec3 br=ro-center;float b=dot(br,rd),h=b*b-dot(br,br)+radius*radius;
+ if(h>0.){float t=-b-sqrt(h);vec3 n=normalize(ro+rd*t-center);float f=pow(1.-clamp(dot(n,-rd),0.,1.),3.);
+ float glint=pow(max(0.,dot(reflect(rd,n),normalize(vec3(-.6,.8,.6)))),26.);
+ col+=bubbleMode*(f*vec3(.40,.44,.60)+glint*vec3(.8,.85,1.));}}}
  // cold, restrained point of consciousness in the fissure
  vec3 cp=transpose(rot())*vec3(0.,0.,.60);vec2 screen=cp.xy*(3.1*zoom)/(6.2-cp.z);vec2 v=uv-screen;
  float rr=dot(v,v);float glow=exp(-rr*210.)*.15+exp(-rr*1800.)*.56+exp(-abs(v.x)*95.-abs(v.y)*24.)*.24+exp(-abs(v.y)*95.-abs(v.x)*24.)*.17;
